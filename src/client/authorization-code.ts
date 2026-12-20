@@ -137,7 +137,15 @@ export class OAuth2AuthorizationCodeClient {
       query.set(k, v);
     }
 
-    return authorizationEndpoint + '?' + query.toString();
+    // The authorization endpoint may already contain query parameters (for
+    // example Google's `access_type`), so merge into its existing query
+    // instead of blindly appending '?', which would produce an invalid URL
+    // with two '?' characters.
+    const authorizeUri = new URL(authorizationEndpoint);
+    for (const [key, value] of query) {
+      authorizeUri.searchParams.append(key, value);
+    }
+    return authorizeUri.toString();
 
   }
 

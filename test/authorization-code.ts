@@ -155,6 +155,64 @@ describe('authorization-code', () => {
         server.url + '/authorize?' + params.toString()
       );
     });
+    it('should preserve query parameters already present on the authorization endpoint', async () => {
+      server = testServer();
+      const client = new OAuth2Client({
+        server: server.url,
+        // Some providers (e.g. Google) expose an authorization endpoint that
+        // already carries query parameters.
+        authorizationEndpoint: '/authorize?access_type=offline',
+        clientId: 'test-client-id',
+      });
+
+      const redirectUri = 'http://my-app.example/redirect';
+
+      const uri = await client.authorizationCode.getAuthorizeUri({
+        redirectUri,
+        scope: ['a', 'b'],
+        state: 'some-state',
+      });
+
+      // The result must not contain a second '?' (the original bug).
+      assert.equal(uri.split('?').length - 1, 1);
+
+      const parsed = new URL(uri);
+      assert.equal(parsed.origin + parsed.pathname, server.url + '/authorize');
+      // The pre-existing parameter is kept.
+      assert.equal(parsed.searchParams.get('access_type'), 'offline');
+      // Standard parameters are added alongside it.
+      assert.equal(parsed.searchParams.get('client_id'), 'test-client-id');
+      assert.equal(parsed.searchParams.get('response_type'), 'code');
+      assert.equal(parsed.searchParams.get('redirect_uri'), redirectUri);
+      assert.equal(parsed.searchParams.get('scope'), 'a b');
+      assert.equal(parsed.searchParams.get('state'), 'some-state');
+    });
+    it('should preserve multiple query parameters on an absolute authorization endpoint', async () => {
+      server = testServer();
+      const client = new OAuth2Client({
+        server: server.url,
+        authorizationEndpoint:
+          'https://accounts.google.example/o/oauth2/auth?access_type=offline&prompt=consent',
+        clientId: 'test-client-id',
+      });
+
+      const redirectUri = 'http://my-app.example/redirect';
+
+      const uri = await client.authorizationCode.getAuthorizeUri({ redirectUri });
+
+      assert.equal(uri.split('?').length - 1, 1);
+
+      const parsed = new URL(uri);
+      assert.equal(
+        parsed.origin + parsed.pathname,
+        'https://accounts.google.example/o/oauth2/auth'
+      );
+      assert.equal(parsed.searchParams.get('access_type'), 'offline');
+      assert.equal(parsed.searchParams.get('prompt'), 'consent');
+      assert.equal(parsed.searchParams.get('client_id'), 'test-client-id');
+      assert.equal(parsed.searchParams.get('response_type'), 'code');
+      assert.equal(parsed.searchParams.get('redirect_uri'), redirectUri);
+    });
   });
 
   describe('Token endpoint calls', () => {
