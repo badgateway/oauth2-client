@@ -1,7 +1,7 @@
 Changelog
 =========
 
-3.4.1 (????-??-??)
+3.4.1 (2026-12-26)
 ------------------
 
 * #201, #196: Preserve query parameters that are already present on the
