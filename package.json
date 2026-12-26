@@ -11,7 +11,7 @@
   },
   "repository": {
     "type": "git",
-    "url": "git+ssh://git@github.com/badgateway/oauth2-client.git"
+    "url": "git+https://github.com/badgateway/oauth2-client.git"
   },
   "keywords": [
     "fetch",

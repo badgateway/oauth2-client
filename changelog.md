@@ -1,6 +1,14 @@
 Changelog
 =========
 
+3.4.1 (????-??-??)
+------------------
+
+* #201, #196: Preserve query parameters that are already present on the
+  authorization endpoint when calling `getAuthorizeUri()`. Previously this
+  resulted in an invalid url with two `?` characters. (@OMD-123, @sbatista-uc)
+
+
 3.4.0 (2026-11-20)
 ------------------
 
